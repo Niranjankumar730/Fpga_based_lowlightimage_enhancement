@@ -1,30 +1,4 @@
-// -----------------------------------------------------------------------------
-// line_buffer_3x3.sv  -  raster stream -> 3x3 illumination window + centre RGB
-//
-// * Input  : one pixel (R,G,B) per valid_in cycle, raster order, WIDTH x HEIGHT.
-//            valid_in may have gaps (blanking / bubbles).
-// * Output : a registered 3x3 window of Ln = max(R,G,B)  (w00..w22, w11 = centre)
-//            plus the RGB of the centre pixel, aligned with it, and win_valid.
-//
-// FULL_FRAME = 1 : one output per input pixel (WIDTH*HEIGHT = 4096 for 64x64).
-//                  Missing taps at the frame border are replaced by edge
-//                  replication (coordinate clamping).  After the last input
-//                  pixel the block generates WIDTH+1 internal "flush" ticks;
-//                  `busy` is high during them and valid_in must be 0 then
-//                  (vertical blanking is normally much longer than this).
-// FULL_FRAME = 0 : only fully valid windows, (WIDTH-2)*(HEIGHT-2) = 3844 outputs
-//                  for 64x64.  No flush needed (the last window is completed by
-//                  the last real pixel).  The border must be restored outside.
-//
-// Memory: line1 = 32 bit {R,G,B,Ln} (previous row, gives the centre RGB for free,
-//         so no WIDTH-deep RGB shift register is needed), line2 = 8 bit Ln.
-//         Both are simple-dual-port, synchronous read -> M9K/M10K friendly.
-//         For 720 wide: 720*(32+8) = 28.8 kbit (~4 M9K).
-//
-// Alignment: the window centre (row-1, col-1) lags the newest pixel (row,col)
-//            by exactly WIDTH+1 pixels; the centre RGB is read from line1 at
-//            the same moment as the centre Ln, so RGB and Ln can never drift.
-// -----------------------------------------------------------------------------
+
 module line_buffer_3x3 #(
     parameter integer WIDTH      = 64,
     parameter integer HEIGHT     = 64,
