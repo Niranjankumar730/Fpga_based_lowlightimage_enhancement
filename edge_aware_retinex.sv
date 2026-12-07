@@ -1,26 +1,4 @@
-// -----------------------------------------------------------------------------
-// edge_aware_retinex.sv  -  edge-aware, colour-preserving Retinex gain stage
-//                           NO lookup tables / NO files: gain is computed in logic.
-//                           (6 pipeline stages, 1 pixel / clock)
-//
-// Per pixel (Ln = max(R,G,B) of the centre pixel, F = 3x3 Gaussian of Ln):
-//
-//  R1  diff = |Ln-F|          edge = |Ln-L|+|Ln-R|+|Ln-U|+|Ln-D|
-//  R2  w    = sat255( (diff<<DIFF_SHIFT) + (edge>>EDGE_SHIFT) )      [0..255]
-//      Fm   = (w*Ln + (256-w)*F + 128) >> 8                          [illumination]
-//        flat area  : w~0    -> Fm ~ F  (smooth illumination, strong correction)
-//        edge/light : w large-> Fm ~ Ln (follows the pixel: no halo, lamp not boosted)
-//  R3  Fg    = HL_PROTECT ? max(Fm,Ln) : Fm
-//      ratio = floor(255*256 / max(Fg,1))        (divider)   = (255/Fg) in Q8
-//      clip  = floor(255*256 / Ln)               (divider)   largest gain keeping Ln*gain <= 255
-//  R4  gain  = isqrt(ratio << 8)                 (integer square root)
-//            = sqrt(255/Fg) in Q8  -> a gamma = 0.5 tone curve, limited to [1.0, GMAX]
-//  R5  gain_s = 256 + ((gain-256)*strength >> 8)   strength 0..256 (256 = full)
-//      gain_e = min(gain_s, clip)
-//  R6  out_c  = sat255( (c*gain_e + 128) >> 8 )  for c in R,G,B -- SAME gain for all
-//                                                 three channels => hue preserved
-// Q8 means 256 = 1.0.
-// -----------------------------------------------------------------------------
+
 module edge_aware_retinex #(
     parameter integer DIFF_SHIFT  = 1,
     parameter integer EDGE_SHIFT  = 1,
