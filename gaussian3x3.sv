@@ -1,10 +1,4 @@
-// -----------------------------------------------------------------------------
-// gaussian3x3.sv  -  3x3 Gaussian  [1 2 1; 2 4 2; 1 2 1] / 16   (combinational)
-//
-// Change vs. v1: the result is ROUNDED (+8 before >>4) instead of truncated.
-// Truncation biased the illumination estimate low by ~0.5 LSB, which on a dark
-// image (typical V ~ 10..30) is a 2..5 % error and fed straight into the gain.
-// -----------------------------------------------------------------------------
+
 module gaussian3x3 (
     input  logic [7:0] p00, p01, p02,
     input  logic [7:0] p10, p11, p12,
